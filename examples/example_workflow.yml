@@ -1,0 +1,26 @@
+# Drop this in a downstream repo at .github/workflows/healdocs.yml
+name: self-healing-docs
+on:
+  pull_request:
+    paths:
+      - "src/**/*.py"
+      - "docs/**/*.md"
+      - "README.md"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  healdocs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: metehanulusoy/self-healing-docs@v0.1.0
+        with:
+          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          base-branch: main
+          auto-fix-threshold: '0.85'
+          flag-threshold: '0.55'

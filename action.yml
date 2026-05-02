@@ -1,0 +1,70 @@
+name: 'self-healing-docs'
+description: 'Detect doc staleness from code changes and auto-open a fix PR (or flag sections for review).'
+author: 'metehanulusoy'
+branding:
+  icon: 'book-open'
+  color: 'blue'
+
+inputs:
+  openai-api-key:
+    description: 'OpenAI API key'
+    required: true
+  base-branch:
+    description: 'Branch to open the auto-fix PR against'
+    required: false
+    default: 'main'
+  head-branch-prefix:
+    description: 'Prefix for the auto-fix branch name'
+    required: false
+    default: 'self-healing-docs/'
+  embedding-model:
+    description: 'Embedding model'
+    required: false
+    default: 'text-embedding-3-small'
+  repair-model:
+    description: 'Repair / verifier model'
+    required: false
+    default: 'gpt-4o'
+  style-check-model:
+    description: 'Style preservation model'
+    required: false
+    default: 'gpt-4o-mini'
+  auto-fix-threshold:
+    description: 'Confidence threshold for auto-fix (otherwise flag)'
+    required: false
+    default: '0.85'
+  flag-threshold:
+    description: 'Confidence threshold for flag-for-review (otherwise skip)'
+    required: false
+    default: '0.55'
+  docs-globs:
+    description: 'Comma-separated docs globs'
+    required: false
+    default: 'docs/**/*.md,README.md'
+  code-globs:
+    description: 'Comma-separated code globs'
+    required: false
+    default: 'src/**/*.py'
+  apply:
+    description: 'Whether to actually open a PR / post review comments. Set false for dry-run.'
+    required: false
+    default: 'true'
+
+runs:
+  using: 'docker'
+  image: 'Dockerfile'
+  env:
+    HEALDOCS_OPENAI_API_KEY: ${{ inputs.openai-api-key }}
+    HEALDOCS_BASE_BRANCH: ${{ inputs.base-branch }}
+    HEALDOCS_HEAD_BRANCH_PREFIX: ${{ inputs.head-branch-prefix }}
+    HEALDOCS_EMBEDDING_MODEL: ${{ inputs.embedding-model }}
+    HEALDOCS_REPAIR_MODEL: ${{ inputs.repair-model }}
+    HEALDOCS_STYLE_CHECK_MODEL: ${{ inputs.style-check-model }}
+    HEALDOCS_AUTO_FIX_THRESHOLD: ${{ inputs.auto-fix-threshold }}
+    HEALDOCS_FLAG_THRESHOLD: ${{ inputs.flag-threshold }}
+    HEALDOCS_DOCS_GLOBS: ${{ inputs.docs-globs }}
+    HEALDOCS_CODE_GLOBS: ${{ inputs.code-globs }}
+    HEALDOCS_APPLY: ${{ inputs.apply }}
+    HEALDOCS_GITHUB_TOKEN: ${{ github.token }}
+    HEALDOCS_GITHUB_REPOSITORY: ${{ github.repository }}
+    HEALDOCS_PR_NUMBER: ${{ github.event.pull_request.number }}

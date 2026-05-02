@@ -1,0 +1,98 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "self-healing-docs"
+version = "0.1.0"
+description = "GitHub Action that detects code changes which made documentation stale and either auto-opens a fix PR or flags sections for human review. Embedding-based code-to-docs link graph + LLM staleness verification."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [{ name = "metehanulusoy", email = "ulusoy.metehan03@gmail.com" }]
+keywords = [
+    "github-actions", "documentation", "ai", "llm", "embeddings",
+    "code-analysis", "automation", "openai",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Documentation",
+    "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = [
+    "pydantic>=2.6",
+    "pydantic-settings>=2.2",
+    "httpx>=0.27",
+    "click>=8.1",
+    "structlog>=24.1",
+    "tenacity>=8.2",
+    "unidiff>=0.7",
+    "PyGithub>=2.3",
+    "numpy>=1.26",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.1",
+    "pytest-asyncio>=0.23",
+    "pytest-cov>=5.0",
+    "respx>=0.21",
+    "mypy>=1.10",
+    "ruff>=0.4",
+]
+
+[project.scripts]
+healdocs = "healdocs.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/metehanulusoy/self-healing-docs"
+Issues = "https://github.com/metehanulusoy/self-healing-docs/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/healdocs"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --strict-config"
+filterwarnings = [
+    "error",
+    "ignore::DeprecationWarning:httpx.*",
+    "ignore::DeprecationWarning:github.*",
+]
+
+[tool.coverage.run]
+source = ["healdocs"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unreachable = true
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["github.*", "unidiff.*"]
+ignore_missing_imports = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "ASYNC"]
+ignore = ["E501"]
